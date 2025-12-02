@@ -1,11 +1,12 @@
-
-
 const Navbar = ({ setCategory }) => {
+  // helper to prevent default and change category
+  const goto = (e, cat) => {
+    e.preventDefault();
+    setCategory(cat);
+  };
+
   return (
-    <nav
-      className="navbar navbar-expand-lg bg-body-tertiary"
-      data-bs-theme="dark"
-    >
+    <nav className="navbar navbar-expand-lg bg-body-tertiary" data-bs-theme="dark">
       <div className="container-fluid">
         <a className="navbar-brand" href="#">
           <span className="badge bg-light text-dark fs-4">News Mag</span>
@@ -25,57 +26,21 @@ const Navbar = ({ setCategory }) => {
 
         <div className="collapse navbar-collapse" id="navbarNav">
           <ul className="navbar-nav">
-
             <li className="nav-item">
-              <a
-                href="#"
-                className="nav-link"
-                onClick={() => setCategory("technology")}
-              >
-                Technology
-              </a>
+              <a href="#" className="nav-link" onClick={(e) => goto(e, "technology")}>Technology</a>
             </li>
-
             <li className="nav-item">
-              <a
-                href="#"
-                className="nav-link"
-                onClick={() => setCategory("business")}
-              >
-                Business
-              </a>
+              <a href="#" className="nav-link" onClick={(e) => goto(e, "business")}>Business</a>
             </li>
-
             <li className="nav-item">
-              <a
-                href="#"
-                className="nav-link"
-                onClick={() => setCategory("health")}
-              >
-                Health
-              </a>
+              <a href="#" className="nav-link" onClick={(e) => goto(e, "health")}>Health</a>
             </li>
-
             <li className="nav-item">
-              <a
-                href="#"
-                className="nav-link"
-                onClick={() => setCategory("sports")}
-              >
-                Sports
-              </a>
+              <a href="#" className="nav-link" onClick={(e) => goto(e, "sports")}>Sports</a>
             </li>
-
             <li className="nav-item">
-              <a
-                href="#"
-                className="nav-link"
-                onClick={() => setCategory("entertainment")}
-              >
-                Entertainment
-              </a>
+              <a href="#" className="nav-link" onClick={(e) => goto(e, "entertainment")}>Entertainment</a>
             </li>
-
           </ul>
         </div>
       </div>

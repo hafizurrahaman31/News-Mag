@@ -7,6 +7,7 @@ export default function NewsBoard({ category }) {
   const [articles, setArticles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [totalResults, setTotalResults] = useState(0);
   const [page, setPage] = useState(1);
 
   useEffect(() => {
@@ -26,7 +27,16 @@ export default function NewsBoard({ category }) {
           throw new Error(data.message);
         }
 
+        // Debug: log API response info
+        console.log("fetchNews response:", {
+          page,
+          status: data.status,
+          totalResults: data.totalResults,
+          articles: (data.articles || []).length,
+        });
+
         setArticles(data.articles || []);
+        setTotalResults(data.totalResults || 0);
       } catch (err) {
         if (err.name !== "AbortError") {
           setError(err.message || "Failed to fetch news");
@@ -41,8 +51,20 @@ export default function NewsBoard({ category }) {
     return () => controller.abort();
   }, [category, page]);
 
+  // Reset page when category changes
+  useEffect(() => {
+    setPage(1);
+  }, [category]);
+
+  const maxPage = Math.max(1, Math.ceil(totalResults / PAGE_SIZE));
+
   const handlePrev = () => setPage((p) => Math.max(1, p - 1));
-  const handleNext = () => setPage((p) => p + 1);
+  const handleNext = () =>
+    setPage((p) => {
+      const next = Math.min(maxPage, p + 1);
+      console.log("Next clicked: from", p, "to", next, "maxPage:", maxPage);
+      return next;
+    });
 
   return (
     <div className="container py-3">
@@ -50,9 +72,7 @@ export default function NewsBoard({ category }) {
         Latest <span className="badge bg-danger">News</span>
       </h2>
 
-      {error && (
-        <div className="alert alert-danger text-center">{error}</div>
-      )}
+      {error && <div className="alert alert-danger text-center">{error}</div>}
 
       {/* Grid Layout */}
       <div className="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-4">
@@ -60,10 +80,7 @@ export default function NewsBoard({ category }) {
           [...Array(PAGE_SIZE)].map((_, i) => (
             <div className="col" key={i}>
               <div className="card h-100">
-                <div
-                  className="card-img-top bg-light"
-                  style={{ height: 200 }}
-                ></div>
+                <div className="card-img-top bg-light" style={{ height: 200 }}></div>
                 <div className="card-body">
                   <h5 className="placeholder-glow">
                     <span className="placeholder col-8"></span>
@@ -79,7 +96,7 @@ export default function NewsBoard({ category }) {
 
         {!loading &&
           articles.map((news, index) => (
-            <div className="col" key={index}>
+            <div className="col" key={news.url || index}>
               <NewsItem
                 title={news.title}
                 description={news.description}
@@ -88,23 +105,29 @@ export default function NewsBoard({ category }) {
               />
             </div>
           ))}
+
+        {!loading && articles.length === 0 && !error && (
+          <div className="col-12">
+            <p className="text-center">No articles found.</p>
+          </div>
+        )}
       </div>
 
       {/* Pagination */}
       <div className="d-flex justify-content-between align-items-center mt-4">
         <button
           className="btn btn-outline-primary"
-          disabled={page === 1}
+          disabled={page === 1 || loading}
           onClick={handlePrev}
         >
           ← Prev
         </button>
 
-        <span>Page {page}</span>
+        <span>Page {page} of {maxPage}</span>
 
         <button
           className="btn btn-primary"
-          disabled={articles.length < PAGE_SIZE}
+          disabled={page >= maxPage || loading}
           onClick={handleNext}
         >
           Next →
@@ -113,3 +136,6 @@ export default function NewsBoard({ category }) {
     </div>
   );
 }
+
+
+
